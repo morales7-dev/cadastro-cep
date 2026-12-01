@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro</title>
+</head>
+<body>
+<h1>Cadastro</h1>
+<p>CEP: <input id="cep" maxlength="9">
+<button onclick="buscarCep()">Buscar</button></p>
+<p id="msg"></p>
+<p>Rua: <input id="logradouro" readonly></p>
+<p>Bairro: <input id="bairro" readonly></p>
+<p>Cidade: <input id="localidade" readonly></p>
+<p>UF: <input id="uf" readonly></p>
+<script>
+const campos = ["logradouro", "bairro", "localidade", "uf"];
+async function buscarCep() {
+  const msg = document.getElementById("msg");
+  const cep = document.getElementById("cep").value.replace(/\D/g, "");
+  campos.forEach(c => document.getElementById(c).value = "");
+  if (cep.length !== 8) {
+    msg.textContent = "CEP incompleto. Digite os 8 números.";
+    return;
+  }
+  msg.textContent = "Buscando...";
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    if (!resposta.ok) throw new Error();
+    const dados = await resposta.json();
+    if (dados.erro) {
+      msg.textContent = "CEP não encontrado.";
+      return;
+    }
+    campos.forEach(c => document.getElementById(c).value = dados[c]);
+    msg.textContent = "";
+  } catch {
+    msg.textContent = "Sem conexão ou serviço indisponível.";
+  }
+}
+</script>
+</body>
+</html>
